@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============ FORM VIEW ============ -->
+    <record id="mywu_transaction_form" model="ir.ui.view">
+        <field name="name">mywu.transaction.form</field>
+        <field name="model">mywu.transaction</field>
+        <field name="arch" type="xml">
+            <form string="WU İşlem">
+                <header>
+                    <button name="action_confirm" type="object"
+                            string="Onayla" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object"
+                            string="İşlemi Kaydet" class="btn-success"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_reverse" type="object"
+                            string="Tersine Çevir" class="btn-warning"
+                            invisible="state != 'done' or reverse_transaction_id"
+                            confirm="Bu işlemi tersine çevirmek istediğinize emin misiniz?"/>
+                    <button name="action_cancel" type="object"
+                            string="İptal Et"
+                            invisible="state in ('done', 'cancelled')"
+                            confirm="Bu işlemi iptal etmek istediğinize emin misiniz?"/>
+                    <button name="action_draft" type="object"
+                            string="Taslağa Al"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_title mb-3">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                            <span class="badge rounded-pill text-bg-primary ms-2"
+                                  invisible="transaction_type != 'send'">Gönderim</span>
+                            <span class="badge rounded-pill text-bg-success ms-2"
+                                  invisible="transaction_type != 'payout'">Ödeme</span>
+                        </h1>
+                    </div>
+
+                    <div class="alert alert-warning mywu-info-banner" role="alert"
+                         invisible="transaction_type != 'send'">
+                        <strong>GÖNDERİM</strong> — Müşteriden para tahsil edilir.
+                        Bu ekranda <strong>SATIŞ</strong> kuru kullanılır.
+                    </div>
+                    <div class="alert alert-info mywu-info-banner-payout" role="alert"
+                         invisible="transaction_type != 'payout'">
+                        <strong>ÖDEME</strong> — Müşteriye para ödenir (WU'dan gelen alacak).
+                        Bu ekranda <strong>ALIŞ</strong> kuru kullanılır.
+                    </div>
+
+                    <div class="alert alert-secondary" role="alert"
+                         invisible="not reverse_transaction_id">
+                        Bu işlem tersine çevrilmiştir → <field name="reverse_transaction_id" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-secondary" role="alert"
+                         invisible="not reversed_by_id">
+                        Bu ters işlemdir. Orijinal: <field name="reversed_by_id" class="oe_inline"/>
+                    </div>
+
+                    <group>
+                        <group>
+                            <button name="action_fetch_rates" type="object"
+                                    string="Kurları Yükle"
+                                    class="btn-warning mb-3"
+                                    icon="fa-refresh"
+                                    invisible="state != 'draft'"/>
+                        </group>
+                        <group/>
+                    </group>
+
+                    <group>
+                        <group string="İşlem Bilgileri">
+                            <field name="transaction_type" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="currency_id"
+                                   options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Komisyon &amp; Müşteri">
+                            <field name="wu_commission" readonly="state != 'draft'"
+                                   invisible="transaction_type != 'send'"/>
+                            <field name="wu_commission_currency_id"
+                                   options="{'no_create': True}"
+                                   readonly="state != 'draft'"
+                                   invisible="transaction_type != 'send'"/>
+                            <field name="customer_name" readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="description" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Ödeme Satırları" name="payment_lines">
+
+                            <div class="text-muted mb-2">
+                                Aktif kur modu: <strong><field name="rate_mode" class="oe_inline"/></strong>.
+                            </div>
+
+                            <field name="line_ids" readonly="state not in ('draft', 'confirmed')">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="currency_id" options="{'no_create': True}"/>
+                                    <field name="amount"/>
+                                    <field name="system_rate" readonly="1"/>
+                                    <field name="parity" readonly="1"/>
+                                    <field name="rate_override"/>
+                                    <field name="main_equivalent" readonly="1" decoration-bf="1"/>
+                                    <field name="main_currency_id" column_invisible="1"/>
+                                    <field name="transaction_type" column_invisible="1"/>
+                                </tree>
+                            </field>
+
+                            <group invisible="balance_status != 'missing'" class="mt-2">
+                                <div>
+                                    <span>Kalan tutarın TRY karşılığı: </span>
+                                    <strong>
+                                        <field name="remaining_try" class="oe_inline"/> TRY
+                                    </strong>
+                                </div>
+                                <div>
+                                    <button name="action_add_remaining_try" type="object"
+                                            string="Kalanı TRY satırına ekle"
+                                            class="btn-link" icon="fa-plus"
+                                            invisible="state not in ('draft', 'confirmed')"/>
+                                </div>
+                            </group>
+
+                            <div class="row mt-4 mb-3">
+                                <div class="col-4">
+                                    <div class="card text-center p-3 mywu-card">
+                                        <small class="text-muted">GEREKEN TUTAR</small>
+                                        <h3>
+                                            <field name="total_required" widget="float" digits="[16,4]"/>
+                                            <field name="currency_id" class="oe_inline" readonly="1"
+                                                   options="{'no_open': True}" widget="many2one"/>
+                                        </h3>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="card text-center p-3 mywu-card">
+                                        <small class="text-muted">TOPLAM SATIR TUTARI</small>
+                                        <h3>
+                                            <field name="total_collected" widget="float" digits="[16,4]"/>
+                                            <field name="currency_id" class="oe_inline" readonly="1"
+                                                   options="{'no_open': True}" widget="many2one"/>
+                                        </h3>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="card text-center p-3 mywu-card">
+                                        <small class="text-muted">DURUM</small>
+                                        <h3>
+                                            <field name="balance_status" widget="badge"
+                                                   decoration-success="balance_status == 'balanced'"
+                                                   decoration-danger="balance_status == 'missing'"
+                                                   decoration-warning="balance_status == 'excess'"/>
+                                        </h3>
+                                        <small><field name="balance_display"/></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </page>
+
+                        <page string="Kâr / Zarar" name="profit_loss">
+                            <group>
+                                <group>
+                                    <field name="profit_loss"
+                                           decoration-success="profit_loss &gt; 0"
+                                           decoration-danger="profit_loss &lt; 0"/>
+                                </group>
+                                <group>
+                                    <field name="user_id" readonly="1"/>
+                                    <field name="company_id" readonly="1"
+                                           groups="base.group_multi_company"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ TREE VIEW ============ -->
+    <record id="mywu_transaction_tree" model="ir.ui.view">
+        <field name="name">mywu.transaction.tree</field>
+        <field name="model">mywu.transaction</field>
+        <field name="arch" type="xml">
+            <tree string="WU İşlemler"
+                  decoration-success="balance_status == 'balanced'"
+                  decoration-danger="balance_status == 'missing'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="transaction_type" widget="badge"
+                       decoration-info="transaction_type == 'send'"
+                       decoration-success="transaction_type == 'payout'"/>
+                <field name="rate_mode" string="Kur Modu"/>
+                <field name="customer_name"/>
+                <field name="amount" sum="Toplam"/>
+                <field name="currency_id"/>
+                <field name="total_required"/>
+                <field name="total_collected"/>
+                <field name="balance_status" widget="badge"
+                       decoration-success="balance_status == 'balanced'"
+                       decoration-danger="balance_status == 'missing'"
+                       decoration-warning="balance_status == 'excess'"/>
+                <field name="profit_loss" sum="Toplam Kâr/Zarar"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="reverse_transaction_id" column_invisible="1"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <button name="action_reverse" type="object"
+                        string="Tersine Çevir" class="btn-link"
+                        icon="fa-undo"
+                        invisible="state != 'done' or reverse_transaction_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ============ SEARCH VIEW ============ -->
+    <record id="mywu_transaction_search" model="ir.ui.view">
+        <field name="name">mywu.transaction.search</field>
+        <field name="model">mywu.transaction</field>
+        <field name="arch" type="xml">
+            <search string="İşlem Ara">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <separator/>
+                <filter name="filter_send" string="Gönderim"
+                        domain="[('transaction_type', '=', 'send')]"/>
+                <filter name="filter_payout" string="Ödeme"
+                        domain="[('transaction_type', '=', 'payout')]"/>
+                <separator/>
+                <filter name="filter_draft" string="Taslak"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_confirmed" string="Onaylanmış"
+                        domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_done" string="Tamamlanmış"
+                        domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_date" string="İşlem Tarihi" date="date"/>
+                <separator/>
+                <filter name="filter_balanced" string="Dengede"
+                        domain="[('balance_status', '=', 'balanced')]"/>
+                <filter name="filter_missing" string="Eksik"
+                        domain="[('balance_status', '=', 'missing')]"/>
+                <separator/>
+                <group expand="0" string="Grupla">
+                    <filter name="group_type" string="İşlem Tipi"
+                            context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_state" string="Durum"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Tarih"
+                            context="{'group_by': 'date:day'}"/>
+                    <filter name="group_currency" string="Para Birimi"
+                            context="{'group_by': 'currency_id'}"/>
+                    <filter name="group_customer" string="Müşteri"
+                            context="{'group_by': 'customer_name'}"/>
+                    <filter name="group_user" string="Kullanıcı"
+                            context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============ PIVOT VIEW ============ -->
+    <record id="mywu_transaction_pivot" model="ir.ui.view">
+        <field name="name">mywu.transaction.pivot</field>
+        <field name="model">mywu.transaction</field>
+        <field name="arch" type="xml">
+            <pivot string="Kasa Özeti">
+                <field name="date" type="row" interval="day"/>
+                <field name="currency_id" type="col"/>
+                <field name="total_collected" type="measure"/>
+                <field name="amount" type="measure"/>
+                <field name="profit_loss" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ============ GRAPH VIEW ============ -->
+    <record id="mywu_transaction_graph" model="ir.ui.view">
+        <field name="name">mywu.transaction.graph</field>
+        <field name="model">mywu.transaction</field>
+        <field name="arch" type="xml">
+            <graph string="İşlem Grafiği">
+                <field name="date" interval="day"/>
+                <field name="total_collected" type="measure"/>
+                <field name="profit_loss" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ============ ACTIONS ============ -->
+    <record id="mywu_transaction_action" model="ir.actions.act_window">
+        <field name="name">Tüm WU İşlemler</field>
+        <field name="res_model">mywu.transaction</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="mywu_transaction_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Yeni bir WU işlemi oluşturun.
+            </p>
+        </field>
+    </record>
+
+    <record id="mywu_send_action" model="ir.actions.act_window">
+        <field name="name">Gönderim</field>
+        <field name="res_model">mywu.transaction</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('transaction_type', '=', 'send')]</field>
+        <field name="context">{'default_transaction_type': 'send', 'search_default_filter_send': 1}</field>
+        <field name="search_view_id" ref="mywu_transaction_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Yeni bir WU gönderim işlemi oluşturun.
+            </p>
+        </field>
+    </record>
+
+    <record id="mywu_payout_action" model="ir.actions.act_window">
+        <field name="name">Ödeme (Payout)</field>
+        <field name="res_model">mywu.transaction</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('transaction_type', '=', 'payout')]</field>
+        <field name="context">{'default_transaction_type': 'payout', 'search_default_filter_payout': 1}</field>
+        <field name="search_view_id" ref="mywu_transaction_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Yeni bir WU ödeme işlemi oluşturun.
+            </p>
+        </field>
+    </record>
+
+</odoo>

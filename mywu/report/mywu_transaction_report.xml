@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="mywu_transaction_report_action" model="ir.actions.report">
+        <field name="name">WU İşlem Raporu</field>
+        <field name="model">mywu.transaction</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mywu.mywu_transaction_report_template</field>
+        <field name="report_file">mywu.mywu_transaction_report_template</field>
+        <field name="binding_model_id" ref="model_mywu_transaction"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

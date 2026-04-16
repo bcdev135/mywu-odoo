@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="mywu_module_category" model="ir.module.category">
+        <field name="name">MyWU</field>
+        <field name="sequence">80</field>
+    </record>
+
+    <record id="mywu_group_user" model="res.groups">
+        <field name="name">Kullanıcı</field>
+        <field name="category_id" ref="mywu_module_category"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="mywu_group_manager" model="res.groups">
+        <field name="name">Yönetici</field>
+        <field name="category_id" ref="mywu_module_category"/>
+        <field name="implied_ids" eval="[(4, ref('mywu_group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+</odoo>

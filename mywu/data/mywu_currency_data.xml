@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+
+    <!-- ============ Para Birimlerini Aktif Et ============ -->
+    <!-- TRY -->
+    <record id="base.TRY" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+    <!-- USD -->
+    <record id="base.USD" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+    <!-- EUR -->
+    <record id="base.EUR" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+    <!-- GBP -->
+    <record id="base.GBP" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+    <!-- CHF -->
+    <record id="base.CHF" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+    <!-- CAD -->
+    <record id="base.CAD" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+    <!-- RUB -->
+    <record id="base.RUB" model="res.currency">
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>

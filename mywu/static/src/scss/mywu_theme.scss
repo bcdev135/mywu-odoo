@@ -1,0 +1,72 @@
+// ============================================================
+// MyWU — Western Union Gold Theme
+// ============================================================
+
+$mywu-gold: #F5C518;
+$mywu-gold-dark: #D4A90E;
+$mywu-gold-light: #FFF8E1;
+$mywu-cream: #FFFDF5;
+$mywu-text: #1A1A1A;
+$mywu-text-muted: #5D4E37;
+$mywu-payout-blue: #E3F2FD;
+$mywu-payout-border: #1976D2;
+
+.o_action_manager .o_view_controller[data-model="mywu.transaction"],
+.o_action_manager .o_view_controller[data-model="mywu.rate"] {
+
+    // Gönderim banner (sarı)
+    .mywu-info-banner {
+        background-color: $mywu-gold-light !important;
+        border-left: 4px solid $mywu-gold !important;
+        border-color: $mywu-gold !important;
+        color: $mywu-text-muted !important;
+    }
+
+    // Ödeme banner (mavi)
+    .mywu-info-banner-payout {
+        background-color: $mywu-payout-blue !important;
+        border-left: 4px solid $mywu-payout-border !important;
+        color: #0D47A1 !important;
+    }
+
+    // Kart stilleri
+    .mywu-card {
+        background-color: $mywu-cream !important;
+        border: 1px solid $mywu-gold !important;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    // Sarı butonlar (Kurları Yükle vb.)
+    .btn-warning {
+        background-color: $mywu-gold !important;
+        border-color: $mywu-gold-dark !important;
+        color: $mywu-text !important;
+        font-weight: 600;
+
+        &:hover {
+            background-color: $mywu-gold-dark !important;
+        }
+    }
+
+    // İşlemi Kaydet butonu
+    .btn-success {
+        font-weight: 600;
+    }
+
+    // Kar/Zarar renk vurgusu
+    .text-success {
+        font-weight: 700;
+    }
+    .text-danger {
+        font-weight: 700;
+    }
+}
+
+// Navbar menü hover efekti
+.o_main_navbar .o_menu_brand:has(+ [data-menu-xmlid^="mywu"]),
+.o_main_navbar .o_menu_entry[data-menu-xmlid^="mywu"] {
+    &:hover {
+        background-color: rgba($mywu-gold, 0.15);
+    }
+}

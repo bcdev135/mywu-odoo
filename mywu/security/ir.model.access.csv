@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+mywu_rate_user,mywu.rate.user,model_mywu_rate,mywu_group_user,1,0,0,0
+mywu_rate_manager,mywu.rate.manager,model_mywu_rate,mywu_group_manager,1,1,1,1
+mywu_transaction_user,mywu.transaction.user,model_mywu_transaction,mywu_group_user,1,1,1,0
+mywu_transaction_manager,mywu.transaction.manager,model_mywu_transaction,mywu_group_manager,1,1,1,1
+mywu_transaction_line_user,mywu.transaction.line.user,model_mywu_transaction_line,mywu_group_user,1,1,1,1
+mywu_transaction_line_manager,mywu.transaction.line.manager,model_mywu_transaction_line,mywu_group_manager,1,1,1,1
+mywu_converter_user,mywu.converter.user,model_mywu_converter,mywu_group_user,1,1,1,1
+mywu_converter_manager,mywu.converter.manager,model_mywu_converter,mywu_group_manager,1,1,1,1
+mywu_cash_summary_user,mywu.cash.summary.user,model_mywu_cash_summary,mywu_group_user,1,1,1,1
+mywu_cash_summary_manager,mywu.cash.summary.manager,model_mywu_cash_summary,mywu_group_manager,1,1,1,1
+mywu_cash_summary_line_user,mywu.cash.summary.line.user,model_mywu_cash_summary_line,mywu_group_user,1,1,1,1
+mywu_cash_summary_line_manager,mywu.cash.summary.line.manager,model_mywu_cash_summary_line,mywu_group_manager,1,1,1,1

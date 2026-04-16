@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="mywu_menu_root"
+              name="MyWU"
+              web_icon="mywu,static/description/icon.png"
+              sequence="80"/>
+
+    <menuitem id="mywu_menu_send"
+              name="Gönderim"
+              parent="mywu_menu_root"
+              action="mywu_send_action"
+              sequence="10"/>
+
+    <menuitem id="mywu_menu_payout"
+              name="Ödeme"
+              parent="mywu_menu_root"
+              action="mywu_payout_action"
+              sequence="20"/>
+
+    <menuitem id="mywu_menu_transactions"
+              name="İşlem Listesi"
+              parent="mywu_menu_root"
+              action="mywu_transaction_action"
+              sequence="30"/>
+
+    <menuitem id="mywu_menu_converter"
+              name="Döviz Çevirici"
+              parent="mywu_menu_root"
+              action="mywu_converter_action"
+              sequence="40"/>
+
+    <menuitem id="mywu_menu_cash_summary"
+              name="Kasa Özeti"
+              parent="mywu_menu_root"
+              action="mywu_cash_summary_wizard_action"
+              sequence="50"/>
+
+    <menuitem id="mywu_menu_config"
+              name="Yapılandırma"
+              parent="mywu_menu_root"
+              groups="mywu.mywu_group_manager"
+              sequence="90"/>
+
+    <menuitem id="mywu_menu_rates"
+              name="Kur Yönetimi"
+              parent="mywu_menu_config"
+              action="mywu_rate_action"
+              groups="mywu.mywu_group_manager"
+              sequence="10"/>
+
+</odoo>

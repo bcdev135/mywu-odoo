@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="mywu_cash_summary_wizard_form" model="ir.ui.view">
+        <field name="name">mywu.cash.summary.form</field>
+        <field name="model">mywu.cash.summary</field>
+        <field name="arch" type="xml">
+            <form string="Kasa Özeti" create="false" delete="false">
+                <sheet>
+                    <div class="oe_title mb-3">
+                        <h1>Basit Kasa Özeti</h1>
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        Bu ekran muhasebe yerine günlük hızlı operasyon kontrolü sağlar.
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <button name="action_compute" type="object"
+                                    string="Özeti Getir" class="btn-success"
+                                    icon="fa-search"/>
+                        </group>
+                    </group>
+
+                    <div class="row mt-4 mb-3" invisible="total_count == 0">
+                        <div class="col-4">
+                            <div class="card text-center p-3 mywu-card">
+                                <small class="text-muted">TOPLAM İŞLEM</small>
+                                <h2><field name="total_count"/></h2>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="card text-center p-3 mywu-card">
+                                <small class="text-muted">GÖNDERİM</small>
+                                <h2><field name="send_count"/></h2>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="card text-center p-3 mywu-card">
+                                <small class="text-muted">ÖDEME</small>
+                                <h2><field name="payout_count"/></h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <field name="line_ids" invisible="total_count == 0">
+                        <tree string="Para Birimi Detayları" create="false" delete="false" editable="bottom">
+                            <field name="currency_id"/>
+                            <field name="received_total" string="Alınan Toplam" sum="Toplam"/>
+                            <field name="given_total" string="Verilen Toplam" sum="Toplam"/>
+                            <field name="balance" string="Kalan Bakiye" sum="Toplam"
+                                   decoration-danger="balance &lt; 0"
+                                   decoration-success="balance &gt; 0"/>
+                        </tree>
+                    </field>
+
+                    <group invisible="total_count == 0" class="mt-3">
+                        <group>
+                            <field name="total_profit_loss"
+                                   decoration-success="total_profit_loss &gt; 0"
+                                   decoration-danger="total_profit_loss &lt; 0"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mywu_cash_summary_wizard_action" model="ir.actions.act_window">
+        <field name="name">Kasa Özeti</field>
+        <field name="res_model">mywu.cash.summary</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="mywu_cash_summary_wizard_form"/>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

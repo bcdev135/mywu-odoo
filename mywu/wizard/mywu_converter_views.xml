@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="mywu_converter_form" model="ir.ui.view">
+        <field name="name">mywu.converter.form</field>
+        <field name="model">mywu.converter</field>
+        <field name="arch" type="xml">
+            <form string="Döviz Çevirici">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <strong>Döviz Çevirici</strong> — TRY kaynak para birimiyse kur tipi otomatik SATIŞ olur.
+                        Diğer tüm eşlesmelerde kur tipini manuel seçebilirsiniz.
+                    </div>
+
+                    <group string="Çeviri Bilgileri">
+                        <group>
+                            <field name="amount"/>
+                            <field name="from_currency_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="to_currency_id" options="{'no_create': True}"/>
+                            <field name="rate_type"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="manual_rate"/>
+                        </group>
+                        <group>
+                            <field name="rate_used"/>
+                            <field name="result"/>
+                        </group>
+                    </group>
+
+                    <separator string="WU Dışı Döviz İşlem Ekle"/>
+                    <div class="alert alert-warning mywu-info-banner" role="alert">
+                        Bu bölüm sadece döviz alım/satım kaydı içindir.
+                        İşlem kaydı kasaya IN/OUT satırı olarak yansıtılır.
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="customer_name"/>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_convert" type="object"
+                            string="Hesapla" class="btn-primary"/>
+                    <button name="action_record_fx_trade" type="object"
+                            string="İşlem Ekle" class="btn-warning"
+                            invisible="not result"/>
+                    <button string="Kapat" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="mywu_converter_action" model="ir.actions.act_window">
+        <field name="name">Döviz Çevirici</field>
+        <field name="res_model">mywu.converter</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="mywu_converter_form"/>
+        <field name="target">new</field>
+    </record>
+
+</odoo>
